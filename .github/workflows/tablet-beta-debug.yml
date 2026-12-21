@@ -1,0 +1,52 @@
+name: Tablet beta debug build
+
+on:
+  push:
+    branches:
+      - feature/secure-build-foundation
+    paths:
+      - 'app/**'
+      - '*.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/tablet-beta-debug.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tablet-beta-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  beta-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Run Android unit tests
+        run: gradle :app:testBetaDebugUnitTest
+
+      - name: Build beta debug APK
+        run: gradle :app:assembleBetaDebug
+
+      - name: Upload beta debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Double-Rummy-Beta-debug
+          path: app/build/outputs/apk/beta/debug/*.apk
+          if-no-files-found: error
+          retention-days: 3

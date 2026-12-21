@@ -372,7 +372,9 @@ function toast(msg) {
 }
 const pip = s => s === 'J' ? '' : `<svg aria-hidden="true"><use href="#s${s}"/></svg>`;
 function cardHtml(c, cls = '', animate = false) {
-  return `<span class="pc s${c.s} ${cls}" data-id="${c.id}" role="img" aria-label="${esc(cname(c))}"><img src="${CardArt.face(c.r, c.s, animate && A.anim)}" alt="" draggable="false"><span class="ix" aria-hidden="true">${rk(c.r)}${pip(c.s)}</span></span>`;
+  // Keep the Joker's suit cycle alive wherever a face-up Joker is shown, not only in the hand fan.
+  const artMotion = A.anim && (animate || c.r === 0);
+  return `<span class="pc s${c.s} ${cls}" data-id="${c.id}" role="img" aria-label="${esc(cname(c))}"><img src="${CardArt.face(c.r, c.s, artMotion)}" alt="" draggable="false"><span class="ix" aria-hidden="true">${rk(c.r)}${pip(c.s)}</span></span>`;
 }
 const backHtml = (cls = '') => `<span class="pc back ${cls}"><img src="${CardArt.back()}" alt="" draggable="false"></span>`;
 const short = c => `${rk(c.r)}${c.r ? { H: '♥︎', D: '♦︎', S: '♠︎', C: '♣︎' }[c.s] : ''}`;

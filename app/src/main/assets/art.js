@@ -88,49 +88,43 @@
      through. Keep this function as the court-art quality reference for later refinements. */
   function jokerFigure() {
     const o = [];
-    const solidPaint = (d, col, op = 0.9, inkOp = 0.72, sw = 1.15) =>
+    // Opaque foreground silhouettes are intentional: they mask rear fills AND rear ink lines.
+    const layer = (d, col, washOpacity = 0.86, inkOpacity = 0.7, strokeWidth = 1.1) =>
+      `<path d="${d}" fill="${P.paper}" opacity="1"/>` +
       `<path d="${d}" fill="${col}" opacity="1"/>` +
-      `<path d="${d}" fill="${col}" opacity="${op}" filter="url(#w)"/>` +
-      `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" opacity=".35" filter="url(#e)"/>` +
-      (inkOp ? `<path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${sw}" opacity="${inkOp}" stroke-linejoin="round" filter="url(#i)"/>` : '');
-    const trim = P.pale, cloth = P.sage, shadow = P.slate, accent = P.ochre;
-    // 1. Soft halo and ground wash.
-    o.push(wash(circ(100, 125, 67), P.pale, .48));
-    o.push(wash('M32 239C57 226 143 226 168 239C146 253 54 253 32 239Z', P.ground, .48));
-    // 2. Rear shoulders and tunic: this is the back-most character silhouette.
-    const tunic = 'M73 128C59 143 48 185 39 236L161 236C152 185 141 143 127 128C113 120 87 120 73 128Z';
-    o.push(solidPaint(tunic, cloth, .86));
-    // 3. Central front panel and stitched diamonds. They sit on top of the tunic.
-    const panel = 'M87 137C91 132 109 132 113 137L121 235L79 235Z';
-    o.push(solidPaint(panel, shadow, .66, .42));
-    const diamond = 'M100 151L109 163L100 175L91 163Z';
-    o.push(solidPaint(diamond, accent, .9, .58, .9));
-    o.push(solidPaint('M100 190L107 199L100 208L93 199Z', accent, .82, .48, .9));
-    // 4. Ruff collar overlaps the tunic and sits under the hood.
-    const ruff = 'M69 125C75 113 84 111 91 119L100 111L109 119C117 111 125 114 131 125L120 145L100 137L80 145Z';
-    o.push(solidPaint(ruff, trim, .88, .68));
-    // 5. Hood/head silhouette. Its opaque base deliberately masks the collar's upper edge.
-    const hood = 'M69 67C76 49 88 40 100 40C112 40 124 49 131 67L126 111C123 126 113 134 100 134C87 134 77 126 74 111Z';
-    o.push(solidPaint(hood, P.umber, .76, .7));
-    // Face opening is a single dark, contained shape; no rear hood seams cross it.
-    const face = 'M82 83C86 70 93 64 100 64C107 64 114 70 118 83L115 108C112 117 107 121 100 121C93 121 88 117 85 108Z';
-    o.push(solidPaint(face, P.ink, .88, .38, .8));
-    // 6. Two soft jester points, laid over the hood so their roots are concealed.
-    const leftPoint = 'M82 72C68 53 57 30 57 12C70 25 84 38 96 52L94 75Z';
-    const rightPoint = 'M118 72C132 53 143 30 143 12C130 25 116 38 104 52L106 75Z';
-    o.push(solidPaint(leftPoint, cloth, .9, .7));
-    o.push(solidPaint(rightPoint, P.red, .86, .7));
-    // 7. Bell caps and small highlights sit in front of the points.
-    o.push(solidPaint(circ(58, 13, 6), accent, .95, .65, .9));
-    o.push(solidPaint(circ(142, 13, 6), accent, .95, .65, .9));
-    o.push(wash(circ(56, 11, 2), P.paper, .65));
-    o.push(wash(circ(140, 11, 2), P.paper, .65));
-    // 8. Small collar medallion and restrained cheek/face detail, all fully foregrounded.
-    o.push(solidPaint(circ(100, 139, 5), accent, .9, .55, .8));
-    o.push(wash('M87 91C91 86 95 84 100 84C105 84 109 86 113 91', P.slate, .42));
+      `<path d="${d}" fill="${col}" opacity="${washOpacity}" filter="url(#w)"/>` +
+      `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" opacity=".32" filter="url(#e)"/>` +
+      (inkOpacity ? `<path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${strokeWidth}" opacity="${inkOpacity}" stroke-linejoin="round" filter="url(#i)"/>` : '');
+    const o = [];
+    // Back-to-front: halo -> ground -> robe -> chest ornaments -> collar -> hood -> face -> eyes.
+    o.push(wash(circ(100, 118, 63), P.pale, .52));
+    o.push(wash('M30 236C58 222 142 222 170 236C148 251 52 251 30 236Z', P.ground, .5));
+
+    const robe = 'M76 127C67 159 61 200 54 236L146 236C139 200 133 159 124 127C113 119 87 119 76 127Z';
+    o.push(layer(robe, P.sage, .84, .72));
+    // Chest panel and the two original diamond decorations.
+    o.push(layer('M88 137C93 132 107 132 112 137L117 236L83 236Z', P.slate, .48, .38, .85));
+    o.push(layer('M100 151L109 163L100 175L91 163Z', P.ochre, .9, .6, .9));
+    o.push(layer('M100 190L107 199L100 208L93 199Z', P.ochre, .82, .52, .9));
+
+    // Collar sits in front of robe; its opaque silhouette hides the robe's upper contour.
+    const collar = 'M72 126C78 113 87 111 94 119L100 112L106 119C114 111 123 114 128 126L117 143L100 136L83 143Z';
+    o.push(layer(collar, P.paper, .88, .7));
+
+    // Preserve the original three-point hood silhouette rather than inventing a new costume.
+    const hood = 'M70 60C80 72 86 80 92 84C96 76 100 64 104 58C110 70 114 80 112 86C120 80 126 72 132 62C134 84 130 104 126 116C122 128 112 134 100 134C88 134 78 128 74 116C70 104 68 84 70 60Z';
+    o.push(layer(hood, P.ochre, .72, .76));
+
+    // Face shadow is contained inside the hood. No underlying hood or collar lines cross it.
+    const face = 'M82 91C86 80 93 75 100 75C107 75 114 80 118 91L115 111C112 120 107 124 100 124C93 124 88 120 85 111Z';
+    o.push(layer(face, P.ink, .72, .32, .75));
+
+    // Eyes and small highlights are the final foreground details.
+    o.push(wash('M86 98C90 93 95 92 100 94C105 92 110 93 114 98C110 104 105 106 100 104C95 106 90 104 86 98Z', P.paper, .92));
+    o.push(`<ellipse cx="93" cy="99" rx="2.2" ry="2.8" fill="${P.ink}"/><ellipse cx="107" cy="99" rx="2.2" ry="2.8" fill="${P.ink}"/>`);
+    o.push(wash(circ(89, 96, 1.5), P.paper, .9), wash(circ(103, 96, 1.5), P.paper, .9));
     return o.join('');
   }
-
   const cache = {};
   function url(svg) {
     if (typeof Blob !== 'undefined' && root.URL && URL.createObjectURL) return URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));

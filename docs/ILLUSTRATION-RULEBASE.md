@@ -17,7 +17,7 @@ Status: first refinement pass; review before treating as locked.
 6. No construction lines, hidden edges, stray contour fragments, or accidental line crossings may remain visible.
 
 ## Joker master design
-- Use a friendly, whimsical jester silhouette: soft split hood points, small bells, concealed/abstract face, ruff collar, simple tunic and restrained diamond motifs.
+- Preserve the existing three-point hood silhouette, abstract/faceless expression, simple sage tunic and restrained ochre diamond motifs. Refine the existing character; do not invent a different costume or silhouette.
 - Maintain the original card's calm, slightly antique illustration language; avoid exaggerated clown makeup, sharp horror features, or cartoon exaggeration.
 - Depth order: halo/ground -> rear tunic -> front tunic panel and ornaments -> ruff -> hood/head -> face opening -> jester points -> bells/highlights -> foreground medallion/details.
 - Every new layer must mask all rear contours that pass beneath it.

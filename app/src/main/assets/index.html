@@ -227,6 +227,85 @@ body.t3 .st{background:var(--bg)}
 .stgw{display:inline-flex;align-items:flex-start;gap:2px}
 .grp.stg{border:2px dashed var(--hi)}
 .sx{width:30px;min-height:30px;height:30px;padding:0;display:grid;place-items:center}
+
+/* CARD ROOM — approved DOM renderer: forest felt, ivory cards, charcoal and restrained brass.
+   Flat and 2.5D share this markup; the 3D canvas remains an optional mode. */
+:root{--cr-felt:#29483d;--cr-felt-deep:#203b32;--cr-gold:#b49a62;--cr-ivory:#fbfaf5;--cr-charcoal:#202522;--cr-muted:#c5cec5}
+body.cardroom{background:var(--cr-charcoal);color:#f4f0e8}
+body.cardroom .app{width:100%;max-width:none;height:100dvh;min-height:0;padding:12px clamp(14px,2.2vw,34px) calc(8px + env(safe-area-inset-bottom));gap:9px;overflow:hidden}
+body.cardroom .top{flex:none;color:#f4f0e8}
+body.cardroom .top .seg{border-color:#d8d0bd}
+body.cardroom .top .seg button{color:#f4f0e8}
+body.cardroom .top .seg button[aria-pressed=true]{background:#f4f0e8;color:#202522}
+body.cardroom .top .icon{border-color:#d8d0bd;background:transparent;color:#f4f0e8}
+body.cardroom #screen{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,clamp(230px,24vw,340px));grid-template-rows:auto auto minmax(0,1fr);gap:10px 18px;align-items:stretch;overflow:visible}
+body.cardroom .st{grid-column:1/-1;grid-row:1;border:1px solid #66756b;background:#18251f}
+body.cardroom .stbar{height:42px;background:#18251f;color:#f4f0e8;padding:0 14px}
+body.cardroom .stbar .rn{font-size:15px}
+body.cardroom .stbody{background:#f0eee6;color:#202522}
+body.cardroom .gh{background:#d9d6cb}
+body.cardroom .r.todo{color:#77796f}
+body.cardroom .seats{grid-column:1/-1;grid-row:2;gap:10px;padding:0 2px 3px}
+body.cardroom .chip{min-width:116px;background:#303b34;border:1px solid #637268;color:#f4f0e8;padding:7px 12px;box-shadow:none}
+body.cardroom .chip .nm{max-width:180px;font-size:14px}
+body.cardroom .chip .meta{color:#d2d9d1}
+body.cardroom .chip.on{background:#8f554d;border-color:#c18a7d;box-shadow:0 0 0 1px #c18a7d}
+body.cardroom .chip.off{opacity:.48}
+body.cardroom .felt{grid-column:1;grid-row:3;position:relative;isolation:isolate;min-height:0;height:100%;padding:clamp(14px,2vw,28px);gap:18px;overflow:auto;
+  border:2px solid var(--cr-gold);outline:1px solid #d8c69a;outline-offset:4px;
+  background-color:var(--cr-felt);background-image:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.045),transparent 72%),repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px);
+  box-shadow:0 14px 0 var(--cr-felt-deep),0 18px 28px rgba(0,0,0,.34);transform:perspective(1500px) rotateX(2deg);transform-origin:center top}
+body.cardroom .felt .who{color:#d1c6a9;font:700 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+body.cardroom .groups{gap:clamp(12px,2vw,26px)}
+body.cardroom .grp{padding:6px 24px 6px 6px}
+body.cardroom .grp .pc{margin-right:-24px}
+body.cardroom .grp.can{border-color:#e6d6a8}
+body.cardroom .empty{color:#d6dfd6;font-size:15px}
+body.cardroom .piles{grid-column:2;grid-row:3;align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;perspective:none;padding:18px;background:#303b34;border:1px solid #637268;box-shadow:5px 5px 0 #111915}
+body.cardroom .pile{--cw:clamp(72px,8vw,112px);transform:none}
+body.cardroom .pile .pc{border:2px solid #e4dfd1;box-shadow:4px 5px 0 rgba(0,0,0,.32);background:#fff}
+body.cardroom .pile.go{animation:crPileNudge 1.7s ease-in-out infinite}
+@keyframes crPileNudge{50%{transform:translateY(-5px)}}
+body.cardroom .pw{gap:8px}
+body.cardroom .pile .lbl,body.cardroom .pw .lbl{color:#e1e4dc;font-weight:700;font-size:14px}
+body.cardroom .pile .cnt{right:-9px;bottom:-8px;background:var(--cr-gold);color:#202522}
+body.cardroom .status{grid-column:1/-1;padding:12px 14px;border-left:4px solid #b98579;background:#3b4840;color:#f6f0e5;font-size:14px;min-height:72px}
+body.cardroom .status b{font-size:17px;margin-bottom:2px}
+body.cardroom .status .mut{color:#e0e0d5}
+body.cardroom .handzone{flex:none;position:relative;bottom:auto;margin:0 -16px;padding:0 clamp(14px,2.2vw,34px) calc(6px + env(safe-area-inset-bottom));gap:5px;background:linear-gradient(to bottom,transparent 0,#202522 14%)}
+body.cardroom .hfan{--fw:clamp(78px,9vw,116px);height:calc(var(--fw)*1.4*.68 + 35px);max-height:calc(100% - 82px)}
+body.cardroom .hfan .pc{border:2px solid #fff;background:#fff;box-shadow:-2px 3px 0 rgba(0,0,0,.38)}
+body.cardroom .hfan .pc.sel{border-color:#d2b878;box-shadow:0 0 0 2px #d2b878,-2px 5px 0 rgba(0,0,0,.4)}
+body.cardroom .handzone .acts{max-width:460px;margin:0 auto;width:100%}
+body.cardroom .handzone .acts button{min-height:38px;background:#303b34;border:1px solid #8b9a8e;color:#f4f0e8}
+body.cardroom .handzone .btn-main{max-width:460px;margin:0 auto;height:48px;background:#8f554d;color:#fff;border:1px solid #c18a7d;box-shadow:3px 3px 0 #111915}
+body.cardroom .stgs{background:#263c32;border-color:var(--cr-gold)}
+body.cardroom .stgs .lbl{color:#e3d4ad}
+body.cardroom .grp.stg{border-color:#d2b878}
+body.cardroom .sx{background:#303b34;color:#fff;border-color:#a9b2a8}
+body.cardroom .toast{background:#f4f0e8;color:#202522}
+body.cardroom .pc{background:#fffdf8;border-color:#d8d4c9}
+body.cardroom .pc .ix{background:rgba(255,253,248,.9)}
+body.cardroom #stage3d{background:#202522}
+@media (orientation:portrait),(max-width:760px){
+ body.cardroom .app{overflow-y:auto;height:auto;min-height:100dvh}
+ body.cardroom #screen{display:flex;flex-direction:column;min-height:0}
+ body.cardroom .st{order:0}
+ body.cardroom .seats{order:1}
+ body.cardroom .felt{order:2;min-height:clamp(230px,38vh,420px);height:auto;transform:perspective(1100px) rotateX(1.5deg)}
+ body.cardroom .piles{order:3;grid-template-columns:1fr 1fr;padding:12px}
+ body.cardroom .status{grid-column:1/-1;min-height:0}
+ body.cardroom .handzone{position:sticky;bottom:0;margin-top:auto}
+ body.cardroom .hfan{--fw:clamp(68px,17vw,96px)}
+}
+@media (max-height:720px) and (orientation:landscape){
+ body.cardroom .app{padding-top:6px;gap:5px}
+ body.cardroom .top{height:36px}
+ body.cardroom #screen{gap:6px 14px}
+ body.cardroom .felt{padding:10px;gap:10px}
+ body.cardroom .handzone .hfan{height:calc(var(--fw)*1.4*.58 + 24px)}
+}
+
 </style>
 </head>
 <body>
@@ -293,7 +372,7 @@ const T = {
     wentOut: n => `${n} went out`, pts: 'pts', nextRound: r => `Deal round ${r}`, waitHost: 'Waiting for the host to deal…', gameOver: 'Game over', winner: n => `${n} wins!`, tie: n => `${n} tie for the win!`,
     newGame: 'New game, same players', home: 'Back to start', leave: 'Leave this game', leaveQ: 'Leave this game? It can’t be resumed on this device.',
     animOn: 'Card animations: on', animOff: 'Card animations: off', takeOver: 'Computer plays for offline players', close: 'Close',
-    t3On: 'Table: 3D', flatOn: 'Table: flat', inspect: 'Look at put-downs', inspectTitle: 'Put-downs', nothingDown: n => `${n} hasn’t put anything down yet.`, run: 'RUN', set: 'SET', zoomIn: 'Zoom in', zoomOut: 'Zoom out', resetView: 'Reset the view', tapToAdd: 'Tap a put-down to add your selected cards to it.',
+    t3On: 'Switch to 3D table', flatOn: 'Switch to Card room', inspect: 'Look at put-downs', inspectTitle: 'Put-downs', nothingDown: n => `${n} hasn’t put anything down yet.`, run: 'RUN', set: 'SET', zoomIn: 'Zoom in', zoomOut: 'Zoom out', resetView: 'Reset the view', tapToAdd: 'Tap a put-down to add your selected cards to it.',
     errs: { notYourTurn: 'It isn’t your turn.', alreadyDrew: 'You’ve already taken a card.', drawFirst: 'Take a card first.', badGroup: 'Those cards don’t make a run or a set.', badCards: 'Those cards aren’t in your hand.',
       keepOne: 'Keep one card to discard.', contract: 'That isn’t this round’s put-down yet.', notDown: 'Put down this round’s requirement before adding to the table.', badAdd: 'Those cards don’t fit that put-down.',
       noJokerAdd: 'A joker can’t be added to the table.', allOutOnly: 'This round you put down all 11 cards at once.', allCards: 'Use all 11 cards to go out.', emptyDiscard: 'The discard pile is empty.', emptyPack: 'No cards left to draw.', notNow: 'Not now.', bad: 'That move isn’t allowed.', notAllOut: 'That’s only for the last round.' },
@@ -332,7 +411,7 @@ const T = {
     wentOut: n => `${n} est sorti`, pts: 'pts', nextRound: r => `Distribuer la manche ${r}`, waitHost: 'En attente de la donne…', gameOver: 'Partie terminée', winner: n => `${n} gagne !`, tie: n => `Égalité : ${n} !`,
     newGame: 'Nouvelle partie, mêmes joueurs', home: 'Retour à l’accueil', leave: 'Quitter la partie', leaveQ: 'Quitter la partie ? Elle ne pourra pas être reprise sur cet appareil.',
     animOn: 'Animations des cartes : oui', animOff: 'Animations des cartes : non', takeOver: 'L’ordinateur joue pour les absents', close: 'Fermer',
-    t3On: 'Table : 3D', flatOn: 'Table : à plat', inspect: 'Voir les poses', inspectTitle: 'Poses', nothingDown: n => `${n} n’a encore rien posé.`, run: 'SUITE', set: 'SÉRIE', zoomIn: 'Zoomer', zoomOut: 'Dézoomer', resetView: 'Recentrer la vue', tapToAdd: 'Touchez une pose pour y ajouter vos cartes choisies.',
+    t3On: 'Passer à la table 3D', flatOn: 'Passer à la salle de jeu', inspect: 'Voir les poses', inspectTitle: 'Poses', nothingDown: n => `${n} n’a encore rien posé.`, run: 'SUITE', set: 'SÉRIE', zoomIn: 'Zoomer', zoomOut: 'Dézoomer', resetView: 'Recentrer la vue', tapToAdd: 'Touchez une pose pour y ajouter vos cartes choisies.',
     errs: { notYourTurn: 'Ce n’est pas votre tour.', alreadyDrew: 'Vous avez déjà pris une carte.', drawFirst: 'Prenez d’abord une carte.', badGroup: 'Ces cartes ne forment ni suite ni brelan.', badCards: 'Ces cartes ne sont pas dans votre main.',
       keepOne: 'Gardez une carte pour défausser.', contract: 'Ce n’est pas encore la pose de cette manche.', notDown: 'Faites d’abord la pose de la manche avant de compléter la table.', badAdd: 'Ces cartes ne vont pas sur cette pose.',
       noJokerAdd: 'Un joker ne peut pas être ajouté sur la table.', allOutOnly: 'Cette manche, on pose les 11 cartes d’un coup.', allCards: 'Utilisez les 11 cartes pour sortir.', emptyDiscard: 'La défausse est vide.', emptyPack: 'Plus de cartes à piocher.', notNow: 'Pas maintenant.', bad: 'Coup non autorisé.', notAllOut: 'Seulement pour la dernière manche.' },
@@ -587,6 +666,7 @@ function lastText(v) {
 }
 
 function renderPlay() {
+  document.body.classList.add('cardroom');
   const { v, me, cover } = current();
   if (!v) return;
   const live = v.phase === 'draw' || v.phase === 'play';
@@ -667,7 +747,7 @@ const stage3d = $('#stage3d'), platesEl = $('#plates'), tblUi = $('#tblUi');
 const darkQ = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => { const th = document.documentElement.dataset.theme; return th === 'dark' || th === 'light' ? th === 'dark' : darkQ.matches; };
 let T3 = null, t3Failed = false;
-A.flat = store.get('dr.flat', false);
+A.flat = store.get('dr.flat', true);
 function use3d() {
   if (A.flat) { if (T3) show3d(false); return false; }
   if (T3) return true;
@@ -1286,7 +1366,7 @@ function render() {
     A.prevSeq = seq;
     A.knownTable = new Set(v ? v.table.flatMap(g => g.cards.map(c => String(c.id))) : []);
   }
-  if (A.screen !== 'play') { hz.hidden = true; if (FAN.size) resetFan(); if (T3) show3d(false); }
+  if (A.screen !== 'play') { document.body.classList.remove('cardroom'); hz.hidden = true; if (FAN.size) resetFan(); if (T3) show3d(false); }
   if (A.mode === 'local' || !A.mode) $('#net').hidden = true;
 }
 A.knownTable = new Set();

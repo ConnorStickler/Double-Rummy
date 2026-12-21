@@ -23,11 +23,12 @@ jobs:
   beta-debug:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # This repository uses Git's SHA-256 object format. actions/checkout
-    # initializes its local clone, so tell Git to use the matching format.
-    env:
-      GIT_DEFAULT_HASH: sha256
     steps:
+      # actions/checkout initializes a fresh local Git repository. This repo
+      # uses SHA-256 object IDs, so set Git's init default before checkout.
+      - name: Configure Git object format
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Check out source
         uses: actions/checkout@v4
         with:

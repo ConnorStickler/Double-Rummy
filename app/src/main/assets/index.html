@@ -306,6 +306,77 @@ body.cardroom #stage3d{background:#202522}
  body.cardroom .handzone .hfan{height:calc(var(--fw)*1.4*.58 + 24px)}
 }
 
+
+/* Card Room QA pass: the complete hand is always shown in landscape.
+   Portrait widths scroll horizontally without hiding any part of a card. */
+body.cardroom .handzone{z-index:8;box-sizing:border-box;min-height:0;gap:7px;background:#202522}
+body.cardroom .hfan{
+  position:relative;display:flex;align-items:flex-start;justify-content:center;
+  gap:4px;width:100%;height:auto;max-height:none;min-height:0;
+  padding:15px 3px 4px;overflow-x:auto;overflow-y:hidden;clip-path:none;
+  scroll-padding-inline:12px;scrollbar-width:thin;perspective:none;
+  -webkit-overflow-scrolling:touch
+}
+body.cardroom .hfan .pc{
+  position:relative;left:auto;bottom:auto;top:auto;
+  flex:0 0 var(--fw);width:var(--fw);height:calc(var(--fw)*1.4);
+  transform-origin:center center!important;
+  transition:transform .16s ease, box-shadow .16s ease, opacity .2s;
+  box-shadow:0 2px 4px rgba(0,0,0,.24);
+}
+body.cardroom .hfan .pc.sel{z-index:12!important;box-shadow:0 0 0 2px #d2b878,0 6px 12px rgba(0,0,0,.35)}
+body.cardroom .hfan .pc.lifted{opacity:.3}
+body.cardroom .handzone .acts button{min-height:44px}
+body.cardroom .handzone .btn-main{min-height:50px}
+body.cardroom .felt{transform:none;outline-offset:3px;box-shadow:0 5px 0 #203b32,0 7px 20px rgba(0,0,0,.24)}
+body.cardroom .piles{align-self:stretch;align-content:center}
+@media (orientation:landscape) and (max-height:850px){
+  body.cardroom #screen{gap:6px 12px}
+  body.cardroom .chip{padding:4px 10px}
+  body.cardroom .stbar{height:36px}
+  body.cardroom .handzone{gap:3px}
+  body.cardroom .hfan{padding-top:12px}
+  body.cardroom .felt{padding:12px;gap:8px}
+  body.cardroom .piles{padding:10px}
+}
+@media (orientation:portrait),(max-width:760px){
+  body.cardroom .hfan{justify-content:flex-start;gap:5px}
+  body.cardroom .handzone{position:sticky;bottom:0}
+  body.cardroom .felt{transform:none}
+}
+/* Unified welcome screen. No rejected Joker or legacy grey/black slab UI. */
+body.home-room{background:#202522;color:#f4f0e8}
+body.home-room .app{max-width:1080px;padding:clamp(16px,3vw,32px);gap:clamp(18px,3vw,28px)}
+body.home-room .top{color:#f4f0e8}
+body.home-room .brand{font-size:clamp(20px,2.4vw,27px);letter-spacing:.08em}
+body.home-room .top .seg{border:1px solid #aaaea2}
+body.home-room .top .seg button{color:#f4f0e8}
+body.home-room .top .seg button[aria-pressed=true]{background:#f4f0e8;color:#202522}
+body.home-room .top .icon{border:1px solid #aaaea2;color:#f4f0e8}
+body.home-room #screen{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-rows:auto 1fr;gap:24px 38px;align-items:center}
+body.home-room .hero{grid-row:1/3;grid-column:1;height:clamp(300px,47vh,480px);margin:0;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 45% 28%,#3f6552 0%,#2b4a3e 74%);border:1px solid #bea979;
+ box-shadow:inset 0 0 0 5px #294236,inset 0 0 0 7px #927d59}
+body.home-room .fan{top:clamp(74px,12vh,122px);animation:none}
+body.home-room .fan .pc{--cw:clamp(115px,12vw,150px);left:calc(var(--cw)*-.5);box-shadow:0 6px 12px rgba(0,0,0,.2);border:1px solid #c9c4b8;background:#fff}
+body.home-room .hero::after{content:"TWO PACKS   ·   SEVEN ROUNDS";position:absolute;bottom:22px;left:0;right:0;text-align:center;letter-spacing:.1em;
+ font:500 12px "JetBrains Mono",monospace;color:#ded6bc}
+body.home-room #screen>p{grid-column:2;grid-row:1;align-self:end;color:#dedfd6;font-size:clamp(17px,1.6vw,22px);line-height:1.55}
+body.home-room .choice{grid-column:2;grid-row:2;align-self:start;gap:10px}
+body.home-room .choice button{border:1px solid #7d8b7f;border-radius:3px;box-shadow:none;background:#35453c;color:#f4f0e8;font-size:16px;min-height:54px}
+body.home-room .choice .btn-main{background:#a16c63;border-color:#c49a8c;color:#fff;font-weight:700}
+body.home-room .choice button:active{transform:translateY(1px)}
+body.home-room .choice button:focus-visible{outline-color:#d6be83}
+body.home-room .pc .ix{background:rgba(255,253,248,.85)}
+@media (max-width:740px),(orientation:portrait){
+ body.home-room #screen{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+ body.home-room .hero{height:240px;min-height:240px}
+ body.home-room .fan{top:52px}
+ body.home-room .fan .pc{--cw:110px}
+ body.home-room .hero::after{bottom:14px}
+ body.home-room #screen>p{font-size:17px}
+}
+
 </style>
 </head>
 <body>
@@ -525,7 +596,7 @@ function go(name) { A.screen = name; closeMenu(); render(); window.scrollTo(0, 0
 function renderHome() {
   const sv = store.get('dr.save', null), gs = store.get('dr.guest', null);
   const resumable = sv && sv.s && sv.s.phase !== 'gameEnd';
-  const fan = [{ r: 13, s: 'H' }, { r: 0, s: 'J' }, { r: 1, s: 'S' }].map((c, i) => cardHtml({ ...c, id: 'f' + i }, '', true)).join('');
+  const fan = [{ r: 13, s: 'H' }, { r: 12, s: 'C' }, { r: 1, s: 'S' }].map((c, i) => cardHtml({ ...c, id: 'f' + i }, '', false)).join('');
   screen.innerHTML = `<div class="hero" aria-hidden="true"><div class="fan">${fan}</div></div>
   <p class="mut" style="margin:0">${t('tagline')}</p>
   <div class="choice">
@@ -937,6 +1008,24 @@ function renderHand() {
 function layoutFan() {
   const els = [...FAN.values()].sort((a, b) => a.dataset.i - b.dataset.i), n = els.length;
   if (!n) return;
+  if (document.body.classList.contains('cardroom') && (!T3 || stage3d.hidden)) {
+    const gap = innerWidth <= 760 || innerHeight > innerWidth ? 5 : 4;
+    const available = hfan.clientWidth - 10;
+    // At landscape tablet sizes all eleven cards are visible at once.
+    // On narrower screens cards remain full-height and can be scrolled.
+    const width = Math.min(108, Math.max(60, Math.floor((available - (n - 1) * gap) / n)));
+    hfan.style.setProperty('--fw', width + 'px');
+    els.forEach((el, i) => {
+      const id = Number(el.dataset.k);
+      const lift = A.sel.has(id) ? -11 : A.peek === id ? -6 : 0;
+      el.style.zIndex = i + 1;
+      el.style.transformOrigin = 'center center';
+      el.dataset.final = 'translateY(' + lift + 'px)';
+      if (!el.dataset.arriving) el.style.transform = el.dataset.final;
+    });
+    return;
+  }
+  hfan.style.removeProperty('--fw');
   const W = els[0].offsetWidth || 80, H = W * 1.4, Wa = hfan.clientWidth, L = H + W * 3.4;
   const maxHalf = Math.asin(Math.min(1, Math.max(0, (Wa - W - 10) / 2 / L))) * 180 / Math.PI;
   const half = n > 1 ? Math.min((n - 1) * 5, maxHalf) : 0, step = n > 1 ? 2 * half / (n - 1) : 0;
@@ -1345,6 +1434,7 @@ function resume(sv) {
 
 /* ---------- render ---------- */
 function render() {
+  document.body.classList.toggle('home-room', A.screen === 'home');
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $('#menuBtn').setAttribute('aria-label', t('menu'));

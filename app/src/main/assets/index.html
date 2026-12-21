@@ -346,6 +346,15 @@ body.cardroom .piles{align-self:stretch;align-content:center}
   body.cardroom .handzone{position:sticky;bottom:0}
   body.cardroom .felt{transform:none}
 }
+/* Score history is a scrollable panel, not a 300px tall takeover of the playing area.
+   Expanded history cannot push the felt, pack or hand off the screen. */
+body.cardroom .st{min-height:0;position:relative;z-index:2}
+body.cardroom .stbody.open>div{max-height:min(23vh,172px);min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body.cardroom .stbody.open .sheet{overflow-x:auto}
+@media (orientation:landscape) and (max-height:700px){
+ body.cardroom .stbody.open>div{max-height:min(19vh,120px)}
+}
+
 /* Unified welcome screen. No rejected Joker or legacy grey/black slab UI. */
 body.home-room{background:#202522;color:#f4f0e8}
 body.home-room .app{max-width:1080px;padding:clamp(16px,3vw,32px);gap:clamp(18px,3vw,28px)}

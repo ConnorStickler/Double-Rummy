@@ -82,6 +82,49 @@
     return o + '</g>';
   }
 
+
+  /* Joker master artwork. Build strictly back-to-front. Every foreground silhouette gets an
+     opaque paper/pigment base before its wash and ink contour, so rear contours cannot show
+     through. Keep this function as the court-art quality reference for later refinements. */
+  function jokerFigure() {
+    const o = [];
+    // Opaque foreground silhouettes are intentional: they mask rear fills AND rear ink lines.
+    const layer = (d, col, washOpacity = 0.86, inkOpacity = 0.7, strokeWidth = 1.1) =>
+      `<path d="${d}" fill="${P.paper}" opacity="1"/>` +
+      `<path d="${d}" fill="${col}" opacity="1"/>` +
+      `<path d="${d}" fill="${col}" opacity="${washOpacity}" filter="url(#w)"/>` +
+      `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" opacity=".32" filter="url(#e)"/>` +
+      (inkOpacity ? `<path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${strokeWidth}" opacity="${inkOpacity}" stroke-linejoin="round" filter="url(#i)"/>` : '');
+    const o = [];
+    // Back-to-front: halo -> ground -> robe -> chest ornaments -> collar -> hood -> face -> eyes.
+    o.push(wash(circ(100, 118, 63), P.pale, .52));
+    o.push(wash('M30 236C58 222 142 222 170 236C148 251 52 251 30 236Z', P.ground, .5));
+
+    const robe = 'M76 127C67 159 61 200 54 236L146 236C139 200 133 159 124 127C113 119 87 119 76 127Z';
+    o.push(layer(robe, P.sage, .84, .72));
+    // Chest panel and the two original diamond decorations.
+    o.push(layer('M88 137C93 132 107 132 112 137L117 236L83 236Z', P.slate, .48, .38, .85));
+    o.push(layer('M100 151L109 163L100 175L91 163Z', P.ochre, .9, .6, .9));
+    o.push(layer('M100 190L107 199L100 208L93 199Z', P.ochre, .82, .52, .9));
+
+    // Collar sits in front of robe; its opaque silhouette hides the robe's upper contour.
+    const collar = 'M72 126C78 113 87 111 94 119L100 112L106 119C114 111 123 114 128 126L117 143L100 136L83 143Z';
+    o.push(layer(collar, P.paper, .88, .7));
+
+    // Preserve the original three-point hood silhouette rather than inventing a new costume.
+    const hood = 'M70 60C80 72 86 80 92 84C96 76 100 64 104 58C110 70 114 80 112 86C120 80 126 72 132 62C134 84 130 104 126 116C122 128 112 134 100 134C88 134 78 128 74 116C70 104 68 84 70 60Z';
+    o.push(layer(hood, P.ochre, .72, .76));
+
+    // Face shadow is contained inside the hood. No underlying hood or collar lines cross it.
+    const face = 'M82 91C86 80 93 75 100 75C107 75 114 80 118 91L115 111C112 120 107 124 100 124C93 124 88 120 85 111Z';
+    o.push(layer(face, P.ink, .72, .32, .75));
+
+    // Eyes and small highlights are the final foreground details.
+    o.push(wash('M86 98C90 93 95 92 100 94C105 92 110 93 114 98C110 104 105 106 100 104C95 106 90 104 86 98Z', P.paper, .92));
+    o.push(`<ellipse cx="93" cy="99" rx="2.2" ry="2.8" fill="${P.ink}"/><ellipse cx="107" cy="99" rx="2.2" ry="2.8" fill="${P.ink}"/>`);
+    o.push(wash(circ(89, 96, 1.5), P.paper, .9), wash(circ(103, 96, 1.5), P.paper, .9));
+    return o.join('');
+  }
   const cache = {};
   function url(svg) {
     if (typeof Blob !== 'undefined' && root.URL && URL.createObjectURL) return URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -95,6 +138,7 @@
     let body = '';
     if (r === 1) body = `<g class="gl">${wash(circ(100, 140, 62), P.pale, 0.6)}</g><g class="fo">${pip(s, 100, 140, 92, false, 0.88)}</g>`;
     else if (r >= 2 && r <= 10) body = LAY[r].map(([x, y, f]) => pip(s, x, y, 38, f)).join('');
+    else if (r === 0) body = jokerFigure();
     else body = figure(r, s);
     return (cache[key] = url(doc(body, seed, anim)));
   }

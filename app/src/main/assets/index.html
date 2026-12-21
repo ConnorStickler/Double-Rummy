@@ -715,14 +715,15 @@ function renderPlay() {
   const stBar = `<section class="st"><button class="stbar" id="stBar" aria-expanded="${A.stOpen}" aria-controls="stBody"><span class="w">${t('scoreticker')}</span><span class="rn"><span class="num">${t('round', v.round + 1, 7)}</span> · ${ROUNDS[lang][v.round]}</span>${ICON.chev}</button>
     <div class="stbody ${A.stOpen ? 'open' : ''}" id="stBody"><div><div class="sheet">${scoreGrid(v)}</div></div></div></section>`;
   if (use3d()) {
+    document.body.classList.remove('cardroom');
     // the table itself is drawn in 3D behind the page; the page keeps the score bar, the status and your waiting groups
     const stg = A.staged.length ? `<div class="stgs"><span class="lbl">${t('staged')}</span>${A.staged.map((g, k) => `<span class="stgw"><span class="grp stg">${g.map(id => cardHtml(byId(id), 'mini')).join('')}</span><button class="sx" data-sx="${k}" aria-label="${t('undoGroups')}">${ICON.x}</button></span>`).join('')}</div>` : '';
     screen.innerHTML = `${stBar}${live ? `<div class="st3" id="st3" aria-live="polite"><b>${head}</b><span class="mut">${esc(sub)}</span></div>` : ''}${stg}`;
     render3d(v, me);
-  } else screen.innerHTML = `${stBar}
+  } else { document.body.classList.add('cardroom'); screen.innerHTML = `${stBar}
     <div class="seats" id="seats">${chips}</div>
     <div class="felt" id="felt">${table}</div>
-    ${piles}`;
+    ${piles}`; }
   A.popRow = null;
 
   $('#stBar').onclick = () => { A.stOpen = !A.stOpen; $('#stBar').setAttribute('aria-expanded', A.stOpen); $('#stBody').classList.toggle('open', A.stOpen); };
@@ -1202,7 +1203,7 @@ $('#menuBtn').onclick = e => {
   e.stopPropagation();
   if (A.menuOpen) return closeMenu();
   const inGame = A.screen === 'play';
-  const items = [['mRules', t('rules')], ['mAnim', A.anim ? t('animOn') : t('animOff')], ['m3d', A.flat ? t('flatOn') : t('t3On')]];
+  const items = [['mRules', t('rules')], ['mAnim', A.anim ? t('animOn') : t('animOff')], ['m3d', A.flat ? t('t3On') : t('flatOn')]];
   if (inGame && A.mode === 'host' && A.s && A.s.players.some(p => p.kind === 'remote' && p.off)) items.push(['mTake', t('takeOver')]);
   if (inGame) items.push(['mLeave', t('leave')]);
   $('#menu').innerHTML = items.map(([id, l]) => `<button id="${id}">${l}</button>`).join('');

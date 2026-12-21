@@ -87,7 +87,6 @@
      opaque paper/pigment base before its wash and ink contour, so rear contours cannot show
      through. Keep this function as the court-art quality reference for later refinements. */
   function jokerFigure() {
-    const o = [];
     // Opaque foreground silhouettes are intentional: they mask rear fills AND rear ink lines.
     const layer = (d, col, washOpacity = 0.86, inkOpacity = 0.7, strokeWidth = 1.1) =>
       `<path d="${d}" fill="${P.paper}" opacity="1"/>` +

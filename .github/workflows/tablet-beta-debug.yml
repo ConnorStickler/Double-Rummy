@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/secure-build-foundation
+      - feature/animated-joker-suits
     paths:
       - 'app/**'
       - '*.gradle'

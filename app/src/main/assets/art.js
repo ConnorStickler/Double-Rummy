@@ -86,55 +86,36 @@
   }
 
 
-  /* Joker master artwork. Build strictly back-to-front. Every foreground silhouette gets an
-     opaque paper/pigment base before its wash and ink contour, so rear contours cannot show
-     through. Keep this function as the court-art quality reference for later refinements. */
+
+  /* Joker: preserve the ORIGINAL translucent watercolour figure, three-point jester hat,
+     round dark face/spot and little side mask. No full-opacity colour slabs.
+     Only the cloak motifs cycle; the silhouette and proportions never change. */
   function jokerFigure(animate) {
-    // Opaque foreground silhouettes are intentional: they mask rear fills AND rear ink lines.
-    const layer = (d, col, washOpacity = 0.86, inkOpacity = 0.7, strokeWidth = 1.1) =>
-      `<path d="${d}" fill="${P.paper}" opacity="1"/>` +
-      `<path d="${d}" fill="${col}" opacity="1"/>` +
-      `<path d="${d}" fill="${col}" opacity="${washOpacity}" filter="url(#w)"/>` +
-      `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" opacity=".32" filter="url(#e)"/>` +
-      (inkOpacity ? `<path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${strokeWidth}" opacity="${inkOpacity}" stroke-linejoin="round" filter="url(#i)"/>` : '');
-    const o = [];
-    // Back-to-front: halo -> ground -> robe -> chest ornaments -> collar -> hood -> face -> eyes.
-    o.push(wash(circ(100, 118, 63), P.pale, .52));
-    o.push(wash('M30 236C58 222 142 222 170 236C148 251 52 251 30 236Z', P.ground, .5));
-
-    const robe = 'M76 127C67 159 61 200 54 236L146 236C139 200 133 159 124 127C113 119 87 119 76 127Z';
-    o.push(layer(robe, P.sage, .84, .72));
-    // Chest panel and suit emblems: the four houses take turns in a slow, soft crossfade.
-    o.push(layer('M88 137C93 132 107 132 112 137L117 236L83 236Z', P.slate, .48, .38, .85));
-    const staticSuits = pip('S', 88, 165, 15, false, .86) + pip('H', 112, 165, 15, false, .86) +
-      pip('C', 88, 200, 15, false, .86) + pip('D', 112, 200, 15, false, .86);
+    let o = '<g class="gl">' + wash(circ(100, 118, 64), P.pale, .55) + '</g><g class="br">';
+    o += wash('M30 236C60 222 140 222 170 236C150 250 50 250 30 236Z', P.ground, .5);
+    // Outer sage cloak, inner fold, then jester hat/face: the source artwork's proportions.
+    o += paint('M76 128C70 162 62 204 56 236L144 236C138 204 130 162 124 128C114 120 86 120 76 128Z', P.sage, .8);
+    o += wash('M95 134L90 236L110 236L105 134Z', P.ochre, .36);
+    // Foreground jester hat obscures any rear cloak line; pigment stays translucent.
+    const hat = 'M70 60C80 72 86 80 92 84C96 76 100 64 104 58C110 70 114 80 112 86C120 80 126 72 132 62C134 84 130 104 126 116C122 128 112 134 100 134C88 134 78 128 74 116C70 104 68 84 70 60Z';
+    o += '<path d="' + hat + '" fill="' + P.paper + '"/>' + paint(hat, P.ochre, .78);
+    // The distinctive black spot is a dark watercolour shadow, not a cartoon face.
+    o += '<ellipse cx="100" cy="110" rx="13" ry="16" fill="' + P.ink + '" opacity=".84" filter="url(#w)"/>';
+    // Little tilted side mask preserved from the original illustration.
+    o += '<g class="sw">' + paint('M58 168C64 156 80 156 86 168C80 180 64 180 58 168Z', P.paper, .95, .8)
+      + '<ellipse cx="66" cy="168" rx="3" ry="2" fill="' + P.ink + '" opacity=".8"/>'
+      + '<ellipse cx="78" cy="168" rx="3" ry="2" fill="' + P.ink + '" opacity=".8"/></g>';
+    // Suits appear as hand-painted washes; absolutely no permanent house diamonds.
+    const still = pip('S', 93, 158, 16, false, .65) + pip('H', 107, 158, 16, false, .65)
+      + pip('C', 93, 196, 16, false, .65) + pip('D', 107, 196, 16, false, .65);
     if (animate) {
-      const cycling = ['H', 'D', 'S', 'C'].map((s, i) =>
-        '<g class="joker-suit" style="animation-delay:' + (i * 1.5) + 's">' +
-        pip(s, 100, 165, 26, false, .9) + pip(s, 100, 202, 20, false, .82) + '</g>'
+      const sequence = ['H','D','S','C'].map((s, i) =>
+        '<g class="joker-suit" style="animation-delay:' + (i*1.5) + 's">' +
+        pip(s, 100, 158, 22, false, .77) + pip(s, 100, 196, 20, false, .72) + '</g>'
       ).join('');
-      o.push('<g class="joker-suit-cycle">' + cycling + '</g><g class="joker-suit-static">' + staticSuits + '</g>');
-    } else {
-      o.push('<g class="joker-suit-static">' + staticSuits + '</g>');
-    }
-
-    // Collar sits in front of robe; its opaque silhouette hides the robe's upper contour.
-    const collar = 'M72 126C78 113 87 111 94 119L100 112L106 119C114 111 123 114 128 126L117 143L100 136L83 143Z';
-    o.push(layer(collar, P.paper, .88, .7));
-
-    // Preserve the original three-point hood silhouette rather than inventing a new costume.
-    const hood = 'M70 60C80 72 86 80 92 84C96 76 100 64 104 58C110 70 114 80 112 86C120 80 126 72 132 62C134 84 130 104 126 116C122 128 112 134 100 134C88 134 78 128 74 116C70 104 68 84 70 60Z';
-    o.push(layer(hood, P.ochre, .72, .76));
-
-    // Face shadow is contained inside the hood. No underlying hood or collar lines cross it.
-    const face = 'M82 91C86 80 93 75 100 75C107 75 114 80 118 91L115 111C112 120 107 124 100 124C93 124 88 120 85 111Z';
-    o.push(layer(face, P.ink, .72, .32, .75));
-
-    // Eyes and small highlights are the final foreground details.
-    o.push(wash('M86 98C90 93 95 92 100 94C105 92 110 93 114 98C110 104 105 106 100 104C95 106 90 104 86 98Z', P.paper, .92));
-    o.push(`<ellipse cx="93" cy="99" rx="2.2" ry="2.8" fill="${P.ink}"/><ellipse cx="107" cy="99" rx="2.2" ry="2.8" fill="${P.ink}"/>`);
-    o.push(wash(circ(89, 96, 1.5), P.paper, .9), wash(circ(103, 96, 1.5), P.paper, .9));
-    return o.join('');
+      o += '<g class="joker-suit-cycle">' + sequence + '</g><g class="joker-suit-static">' + still + '</g>';
+    } else o += '<g class="joker-suit-static">' + still + '</g>';
+    return o + '</g>';
   }
   const cache = {};
   function url(svg) {

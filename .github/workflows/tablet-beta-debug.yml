@@ -5,6 +5,7 @@ on:
     branches:
       - feature/secure-build-foundation
       - feature/animated-joker-suits
+      - feature/card-room-redesign
     paths:
       - 'app/**'
       - '*.gradle'

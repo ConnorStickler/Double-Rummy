@@ -317,6 +317,8 @@ body.cardroom .hfan{
   scroll-padding-inline:12px;scrollbar-width:thin;perspective:none;
   -webkit-overflow-scrolling:touch
 }
+/* Override the legacy short-landscape fixed fan height, which clips card bottoms. */
+body.cardroom .handzone .hfan{height:auto;min-height:calc(var(--fw)*1.4 + 22px);max-height:none;overflow-x:auto;overflow-y:hidden;clip-path:none}
 body.cardroom .hfan .pc{
   position:relative;left:auto;bottom:auto;top:auto;
   flex:0 0 var(--fw);width:var(--fw);height:calc(var(--fw)*1.4);

@@ -82,6 +82,55 @@
     return o + '</g>';
   }
 
+
+  /* Joker master artwork. Build strictly back-to-front. Every foreground silhouette gets an
+     opaque paper/pigment base before its wash and ink contour, so rear contours cannot show
+     through. Keep this function as the court-art quality reference for later refinements. */
+  function jokerFigure() {
+    const o = [];
+    const solidPaint = (d, col, op = 0.9, inkOp = 0.72, sw = 1.15) =>
+      `<path d="${d}" fill="${col}" opacity="1"/>` +
+      `<path d="${d}" fill="${col}" opacity="${op}" filter="url(#w)"/>` +
+      `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" opacity=".35" filter="url(#e)"/>` +
+      (inkOp ? `<path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${sw}" opacity="${inkOp}" stroke-linejoin="round" filter="url(#i)"/>` : '');
+    const trim = P.pale, cloth = P.sage, shadow = P.slate, accent = P.ochre;
+    // 1. Soft halo and ground wash.
+    o.push(wash(circ(100, 125, 67), P.pale, .48));
+    o.push(wash('M32 239C57 226 143 226 168 239C146 253 54 253 32 239Z', P.ground, .48));
+    // 2. Rear shoulders and tunic: this is the back-most character silhouette.
+    const tunic = 'M73 128C59 143 48 185 39 236L161 236C152 185 141 143 127 128C113 120 87 120 73 128Z';
+    o.push(solidPaint(tunic, cloth, .86));
+    // 3. Central front panel and stitched diamonds. They sit on top of the tunic.
+    const panel = 'M87 137C91 132 109 132 113 137L121 235L79 235Z';
+    o.push(solidPaint(panel, shadow, .66, .42));
+    const diamond = 'M100 151L109 163L100 175L91 163Z';
+    o.push(solidPaint(diamond, accent, .9, .58, .9));
+    o.push(solidPaint('M100 190L107 199L100 208L93 199Z', accent, .82, .48, .9));
+    // 4. Ruff collar overlaps the tunic and sits under the hood.
+    const ruff = 'M69 125C75 113 84 111 91 119L100 111L109 119C117 111 125 114 131 125L120 145L100 137L80 145Z';
+    o.push(solidPaint(ruff, trim, .88, .68));
+    // 5. Hood/head silhouette. Its opaque base deliberately masks the collar's upper edge.
+    const hood = 'M69 67C76 49 88 40 100 40C112 40 124 49 131 67L126 111C123 126 113 134 100 134C87 134 77 126 74 111Z';
+    o.push(solidPaint(hood, P.umber, .76, .7));
+    // Face opening is a single dark, contained shape; no rear hood seams cross it.
+    const face = 'M82 83C86 70 93 64 100 64C107 64 114 70 118 83L115 108C112 117 107 121 100 121C93 121 88 117 85 108Z';
+    o.push(solidPaint(face, P.ink, .88, .38, .8));
+    // 6. Two soft jester points, laid over the hood so their roots are concealed.
+    const leftPoint = 'M82 72C68 53 57 30 57 12C70 25 84 38 96 52L94 75Z';
+    const rightPoint = 'M118 72C132 53 143 30 143 12C130 25 116 38 104 52L106 75Z';
+    o.push(solidPaint(leftPoint, cloth, .9, .7));
+    o.push(solidPaint(rightPoint, P.red, .86, .7));
+    // 7. Bell caps and small highlights sit in front of the points.
+    o.push(solidPaint(circ(58, 13, 6), accent, .95, .65, .9));
+    o.push(solidPaint(circ(142, 13, 6), accent, .95, .65, .9));
+    o.push(wash(circ(56, 11, 2), P.paper, .65));
+    o.push(wash(circ(140, 11, 2), P.paper, .65));
+    // 8. Small collar medallion and restrained cheek/face detail, all fully foregrounded.
+    o.push(solidPaint(circ(100, 139, 5), accent, .9, .55, .8));
+    o.push(wash('M87 91C91 86 95 84 100 84C105 84 109 86 113 91', P.slate, .42));
+    return o.join('');
+  }
+
   const cache = {};
   function url(svg) {
     if (typeof Blob !== 'undefined' && root.URL && URL.createObjectURL) return URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -95,6 +144,7 @@
     let body = '';
     if (r === 1) body = `<g class="gl">${wash(circ(100, 140, 62), P.pale, 0.6)}</g><g class="fo">${pip(s, 100, 140, 92, false, 0.88)}</g>`;
     else if (r >= 2 && r <= 10) body = LAY[r].map(([x, y, f]) => pip(s, x, y, 38, f)).join('');
+    else if (r === 0) body = jokerFigure();
     else body = figure(r, s);
     return (cache[key] = url(doc(body, seed, anim)));
   }

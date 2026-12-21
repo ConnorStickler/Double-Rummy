@@ -1019,6 +1019,7 @@ function layoutFan() {
       const id = Number(el.dataset.k);
       const lift = A.sel.has(id) ? -11 : A.peek === id ? -6 : 0;
       el.style.zIndex = i + 1;
+      el.style.order = i; // keep rank/suit sorting and drag reordering correct in flex layout
       el.style.transformOrigin = 'center center';
       el.dataset.final = 'translateY(' + lift + 'px)';
       if (!el.dataset.arriving) el.style.transform = el.dataset.final;

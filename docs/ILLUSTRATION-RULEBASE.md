@@ -1,6 +1,6 @@
 # Double Rummy illustration rulebase — Joker master
 
-Status: first refinement pass; review before treating as locked.
+Status: animated suit-cycle prototype; visual review on the tablet is still required.
 
 ## Visual identity
 - Preserve the original hand-painted, watercolour plate character.
@@ -17,9 +17,11 @@ Status: first refinement pass; review before treating as locked.
 6. No construction lines, hidden edges, stray contour fragments, or accidental line crossings may remain visible.
 
 ## Joker master design
-- Preserve the existing three-point hood silhouette, abstract/faceless expression, simple sage tunic and restrained ochre diamond motifs. Refine the existing character; do not invent a different costume or silhouette.
+- Preserve the approved proportions and abstract, faceless storybook expression. Use the ochre three-point jester's hat with the dark spot in its crown and the translucent sage cloak; do not flatten the watercolor washes into solid fills.
+- Replace the old diamond ornaments with the four card-suit emblems. With card animation enabled, hearts, diamonds, spades and clubs cycle in that order, about 1.5 seconds per suit, using a gentle crossfade. The animation is decorative only and must never affect game state.
+- With card animation disabled or reduced motion enabled, show a static, balanced four-suit emblem.
 - Maintain the original card's calm, slightly antique illustration language; avoid exaggerated clown makeup, sharp horror features, or cartoon exaggeration.
-- Depth order: halo/ground -> rear tunic -> front tunic panel and ornaments -> ruff -> hood/head -> face opening -> jester points -> bells/highlights -> foreground medallion/details.
+- Depth order: halo/ground -> rear tunic -> front tunic panel -> suit emblems -> collar/ruff -> jester hat/head -> face shadow/spot -> visible bells/highlights -> foreground details.
 - Every new layer must mask all rear contours that pass beneath it.
 - Keep ornament count low and readable at playing-card size.
 

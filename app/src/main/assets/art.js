@@ -36,7 +36,10 @@
 .fl{animation:fl 1.7s ease-in-out infinite}@keyframes fl{0%,100%{opacity:1}30%{opacity:.55}55%{opacity:.9}75%{opacity:.6}}
 .sw{transform-origin:72px 150px;animation:sw 3.2s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
 .fo{transform-origin:100px 140px;animation:fo 4s ease-in-out infinite alternate}@keyframes fo{to{transform:translateY(-5px) scale(1.03)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
+@keyframes jokerSuitCycle{0%{opacity:0}5%,25%{opacity:1}30%,100%{opacity:0}}
+.joker-suit-cycle .joker-suit{opacity:0;animation:jokerSuitCycle 6s ease-in-out infinite}
+.joker-suit-static{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.joker-suit-cycle{display:none!important}.joker-suit-static{display:inline!important}}</style>`;
   const doc = (body, seed, anim) => `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="280" viewBox="0 0 200 280">${anim ? ANIM : ''}${defs(seed)}<rect width="200" height="280" fill="${P.paper}"/>${body}<rect width="200" height="280" filter="url(#p)"/></svg>`;
 
   const L = 70, C = 100, R = 130;
@@ -86,7 +89,7 @@
   /* Joker master artwork. Build strictly back-to-front. Every foreground silhouette gets an
      opaque paper/pigment base before its wash and ink contour, so rear contours cannot show
      through. Keep this function as the court-art quality reference for later refinements. */
-  function jokerFigure() {
+  function jokerFigure(animate) {
     // Opaque foreground silhouettes are intentional: they mask rear fills AND rear ink lines.
     const layer = (d, col, washOpacity = 0.86, inkOpacity = 0.7, strokeWidth = 1.1) =>
       `<path d="${d}" fill="${P.paper}" opacity="1"/>` +
@@ -101,10 +104,19 @@
 
     const robe = 'M76 127C67 159 61 200 54 236L146 236C139 200 133 159 124 127C113 119 87 119 76 127Z';
     o.push(layer(robe, P.sage, .84, .72));
-    // Chest panel and the two original diamond decorations.
+    // Chest panel and suit emblems: the four houses take turns in a slow, soft crossfade.
     o.push(layer('M88 137C93 132 107 132 112 137L117 236L83 236Z', P.slate, .48, .38, .85));
-    o.push(layer('M100 151L109 163L100 175L91 163Z', P.ochre, .9, .6, .9));
-    o.push(layer('M100 190L107 199L100 208L93 199Z', P.ochre, .82, .52, .9));
+    const staticSuits = pip('S', 88, 165, 15, false, .86) + pip('H', 112, 165, 15, false, .86) +
+      pip('C', 88, 200, 15, false, .86) + pip('D', 112, 200, 15, false, .86);
+    if (animate) {
+      const cycling = ['H', 'D', 'S', 'C'].map((s, i) =>
+        '<g class="joker-suit" style="animation-delay:' + (i * 1.5) + 's">' +
+        pip(s, 100, 165, 26, false, .9) + pip(s, 100, 202, 20, false, .82) + '</g>'
+      ).join('');
+      o.push('<g class="joker-suit-cycle">' + cycling + '</g><g class="joker-suit-static">' + staticSuits + '</g>');
+    } else {
+      o.push('<g class="joker-suit-static">' + staticSuits + '</g>');
+    }
 
     // Collar sits in front of robe; its opaque silhouette hides the robe's upper contour.
     const collar = 'M72 126C78 113 87 111 94 119L100 112L106 119C114 111 123 114 128 126L117 143L100 136L83 143Z';
@@ -137,7 +149,7 @@
     let body = '';
     if (r === 1) body = `<g class="gl">${wash(circ(100, 140, 62), P.pale, 0.6)}</g><g class="fo">${pip(s, 100, 140, 92, false, 0.88)}</g>`;
     else if (r >= 2 && r <= 10) body = LAY[r].map(([x, y, f]) => pip(s, x, y, 38, f)).join('');
-    else if (r === 0) body = jokerFigure();
+    else if (r === 0) body = jokerFigure(anim);
     else body = figure(r, s);
     return (cache[key] = url(doc(body, seed, anim)));
   }

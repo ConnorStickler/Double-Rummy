@@ -36,7 +36,7 @@
 .fl{animation:fl 1.7s ease-in-out infinite}@keyframes fl{0%,100%{opacity:1}30%{opacity:.55}55%{opacity:.9}75%{opacity:.6}}
 .sw{transform-origin:72px 150px;animation:sw 3.2s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
 .fo{transform-origin:100px 140px;animation:fo 4s ease-in-out infinite alternate}@keyframes fo{to{transform:translateY(-5px) scale(1.03)}}
-@keyframes jokerSuitCycle{0%{opacity:0}5%,25%{opacity:1}30%,100%{opacity:0}}
+@keyframes jokerSuitCycle{0%,100%{opacity:0}6%,23%{opacity:1}29%{opacity:0}}
 .joker-suit-cycle .joker-suit{opacity:0;animation:jokerSuitCycle 6s ease-in-out infinite}
 .joker-suit-static{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.joker-suit-cycle{display:none!important}.joker-suit-static{display:inline!important}}</style>`;
@@ -91,7 +91,8 @@
      round dark face/spot and little side mask. No full-opacity colour slabs.
      Only the cloak motifs cycle; the silhouette and proportions never change. */
   function jokerFigure(animate) {
-    let o = '<g class="gl">' + wash(circ(100, 118, 64), P.pale, .55) + '</g><g class="br">';
+    // Leave the watercolour figure still: repainting filtered SVG shapes each frame is costly on WebView.
+    let o = wash(circ(100, 118, 64), P.pale, .55) + '<g>';
     o += wash('M30 236C60 222 140 222 170 236C150 250 50 250 30 236Z', P.ground, .5);
     // Outer sage cloak, inner fold, then jester hat/face: the source artwork's proportions.
     o += paint('M76 128C70 162 62 204 56 236L144 236C138 204 130 162 124 128C114 120 86 120 76 128Z', P.sage, .8);
@@ -102,16 +103,25 @@
     // The distinctive black spot is a dark watercolour shadow, not a cartoon face.
     o += '<ellipse cx="100" cy="110" rx="13" ry="16" fill="' + P.ink + '" opacity=".84" filter="url(#w)"/>';
     // Little tilted side mask preserved from the original illustration.
-    o += '<g class="sw">' + paint('M58 168C64 156 80 156 86 168C80 180 64 180 58 168Z', P.paper, .95, .8)
+    o += '<g>' + paint('M58 168C64 156 80 156 86 168C80 180 64 180 58 168Z', P.paper, .95, .8)
       + '<ellipse cx="66" cy="168" rx="3" ry="2" fill="' + P.ink + '" opacity=".8"/>'
       + '<ellipse cx="78" cy="168" rx="3" ry="2" fill="' + P.ink + '" opacity=".8"/></g>';
-    // Suits appear as hand-painted washes; absolutely no permanent house diamonds.
-    const still = pip('S', 93, 158, 16, false, .65) + pip('H', 107, 158, 16, false, .65)
-      + pip('C', 93, 196, 16, false, .65) + pip('D', 107, 196, 16, false, .65);
+    // Lightweight translucent pigment shapes: animate opacity on a few unfiltered paths,
+    // never expensive turbulence/displacement filters. Body and paper texture stay static.
+    const softSuit = (s, x, y, size, alpha) => {
+      const k = size / 100;
+      const col = SUIT_COL[s];
+      return `<g transform="translate(${x-size/2} ${y-size/2}) scale(${k})">`
+        + `<path d="${SUIT[s]}" fill="${col}" fill-opacity="${alpha}" stroke="${col}" stroke-opacity=".46" stroke-width="2.2" stroke-linejoin="round"/>`
+        + '</g>';
+    };
+    // Suits appear as translucent watercolour-coloured emblems; no permanent house diamonds.
+    const still = softSuit('S', 93, 158, 16, .64) + softSuit('H', 107, 158, 16, .64)
+      + softSuit('C', 93, 196, 16, .64) + softSuit('D', 107, 196, 16, .64);
     if (animate) {
       const sequence = ['H','D','S','C'].map((s, i) =>
         '<g class="joker-suit" style="animation-delay:' + (i*1.5) + 's">' +
-        pip(s, 100, 158, 22, false, .77) + pip(s, 100, 196, 20, false, .72) + '</g>'
+        softSuit(s, 100, 158, 22, .76) + softSuit(s, 100, 196, 20, .71) + '</g>'
       ).join('');
       o += '<g class="joker-suit-cycle">' + sequence + '</g><g class="joker-suit-static">' + still + '</g>';
     } else o += '<g class="joker-suit-static">' + still + '</g>';

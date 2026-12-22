@@ -43,6 +43,10 @@ public class MainActivity extends Activity {
         night = isNight();
         root = new FrameLayout(this);
         root.setBackgroundColor(bg());
+        // Allow Chrome DevTools USB inspection for debug builds only; release remains closed.
+        boolean debugBuild = (getApplicationInfo().flags
+                & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        WebView.setWebContentsDebuggingEnabled(debugBuild);
         web = new WebView(this);
         web.setBackgroundColor(bg());
         WebSettings s = web.getSettings();
